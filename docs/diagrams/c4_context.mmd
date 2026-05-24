@@ -1,0 +1,59 @@
+---
+title: FTGO C4 Context Diagram
+---
+
+flowchart LR
+
+%% =====================================================
+%% ACTORES
+%% =====================================================
+
+Customer[Customer]
+RestaurantManager[Restaurant Manager]
+DeliveryDriver[Delivery Driver]
+Administrator[Administrator]
+
+%% =====================================================
+%% SISTEMA PRINCIPAL
+%% =====================================================
+
+FTGO[FTGO Distributed Platform]
+
+%% =====================================================
+%% SISTEMAS EXTERNOS
+%% =====================================================
+
+PaymentGateway[External Payment Gateway]
+NotificationProvider[Notification Provider]
+
+%% =====================================================
+%% INTERACCIONES PRINCIPALES
+%% =====================================================
+
+Customer -->|Creates orders / tracks delivery| FTGO
+
+RestaurantManager -->|Manages restaurants and menus| FTGO
+
+DeliveryDriver -->|Receives delivery assignments| FTGO
+
+Administrator -->|Monitors distributed workflows| FTGO
+
+%% =====================================================
+%% INTEGRACIONES EXTERNAS
+%% =====================================================
+
+FTGO -->|Processes payments| PaymentGateway
+
+FTGO -->|Sends notifications| NotificationProvider
+
+%% =====================================================
+%% ESTILOS
+%% =====================================================
+
+classDef actor fill:#d9ead3,stroke:#38761d;
+classDef system fill:#dfefff,stroke:#3366cc;
+classDef external fill:#ead1dc,stroke:#990066;
+
+class Customer,RestaurantManager,DeliveryDriver,Administrator actor;
+class FTGO system;
+class PaymentGateway,NotificationProvider external;

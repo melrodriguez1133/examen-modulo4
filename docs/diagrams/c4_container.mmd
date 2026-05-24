@@ -1,0 +1,158 @@
+---
+title: FTGO C4 Container Diagram
+---
+
+flowchart LR
+
+%% =====================================================
+%% ACTORES
+%% =====================================================
+
+Customer[Customer]
+RestaurantManager[Restaurant Manager]
+DeliveryDriver[Delivery Driver]
+Administrator[Administrator]
+
+%% =====================================================
+%% API GATEWAY
+%% =====================================================
+
+APIGateway[API Gateway]
+
+%% =====================================================
+%% MICROSERVICIOS
+%% =====================================================
+
+OrderService[Order Service]
+PaymentService[Payment Service]
+RestaurantService[Restaurant Service]
+DeliveryService[Delivery Service]
+NotificationService[Notification Service]
+SagaOrchestrator[Saga Orchestrator]
+
+%% =====================================================
+%% EVENT BROKER
+%% =====================================================
+
+Kafka[(Apache Kafka Event Broker)]
+
+%% =====================================================
+%% DATABASES
+%% =====================================================
+
+OrderDB[(Order DB)]
+PaymentDB[(Payment DB)]
+RestaurantDB[(Restaurant DB)]
+DeliveryDB[(Delivery DB)]
+NotificationDB[(Notification DB)]
+
+%% =====================================================
+%% EXTERNAL SYSTEMS
+%% =====================================================
+
+PaymentGateway[External Payment Gateway]
+NotificationProvider[Notification Provider]
+
+%% =====================================================
+%% CLIENT INTERACTIONS
+%% =====================================================
+
+Customer --> APIGateway
+RestaurantManager --> APIGateway
+DeliveryDriver --> APIGateway
+Administrator --> APIGateway
+
+%% =====================================================
+%% API GATEWAY ROUTING
+%% =====================================================
+
+APIGateway --> OrderService
+APIGateway --> PaymentService
+APIGateway --> RestaurantService
+APIGateway --> DeliveryService
+APIGateway --> NotificationService
+
+%% =====================================================
+%% DATABASE PER SERVICE
+%% =====================================================
+
+OrderService --> OrderDB
+PaymentService --> PaymentDB
+RestaurantService --> RestaurantDB
+DeliveryService --> DeliveryDB
+NotificationService --> NotificationDB
+
+%% =====================================================
+%% EXTERNAL INTEGRATIONS
+%% =====================================================
+
+PaymentService --> PaymentGateway
+NotificationService --> NotificationProvider
+
+%% =====================================================
+%% EVENT-DRIVEN COMMUNICATION
+%% =====================================================
+
+OrderService --> Kafka
+PaymentService --> Kafka
+RestaurantService --> Kafka
+DeliveryService --> Kafka
+NotificationService --> Kafka
+SagaOrchestrator --> Kafka
+
+Kafka --> PaymentService
+Kafka --> RestaurantService
+Kafka --> DeliveryService
+Kafka --> NotificationService
+Kafka --> SagaOrchestrator
+Kafka --> OrderService
+
+%% =====================================================
+%% SAGA WORKFLOW
+%% =====================================================
+
+SagaOrchestrator -. controls .-> OrderService
+SagaOrchestrator -. controls .-> PaymentService
+SagaOrchestrator -. controls .-> RestaurantService
+SagaOrchestrator -. controls .-> DeliveryService
+
+%% =====================================================
+%% DOMAIN EVENTS
+%% =====================================================
+
+OrderService -. OrderCreated .-> Kafka
+PaymentService -. PaymentProcessed .-> Kafka
+PaymentService -. PaymentFailed .-> Kafka
+RestaurantService -. RestaurantConfirmed .-> Kafka
+DeliveryService -. DeliveryAssigned .-> Kafka
+SagaOrchestrator -. OrderCompleted .-> Kafka
+SagaOrchestrator -. OrderCompensated .-> Kafka
+
+%% =====================================================
+%% OBSERVABILITY
+%% =====================================================
+
+Observability[(Distributed Observability)]
+
+OrderService --> Observability
+PaymentService --> Observability
+RestaurantService --> Observability
+DeliveryService --> Observability
+NotificationService --> Observability
+SagaOrchestrator --> Observability
+
+%% =====================================================
+%% NOTES
+%% =====================================================
+
+classDef service fill:#dfefff,stroke:#3366cc;
+classDef database fill:#fff2cc,stroke:#cc9900;
+classDef broker fill:#f4cccc,stroke:#cc0000;
+classDef external fill:#ead1dc,stroke:#990066;
+classDef observability fill:#d9ead3,stroke:#38761d;
+
+class OrderService,PaymentService,RestaurantService,DeliveryService,NotificationService,SagaOrchestrator service;
+class OrderDB,PaymentDB,RestaurantDB,DeliveryDB,NotificationDB database;
+class Kafka broker;
+class PaymentGateway,NotificationProvider external;
+class Observability observability;
